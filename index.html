@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="NZ PAYE & KiwiSaver Calc — offline New Zealand take-home pay estimator with 2025–2026 IRD PAYE brackets, ACC Earner's Levy, KiwiSaver (3%–10%), and 12% Student Loan repayments.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="NZ PAYE & KiwiSaver Calc">
+  <meta property="og:description" content="Calculate New Zealand take-home pay offline with 2025–2026 IRD PAYE brackets, ACC Earner's Levy, KiwiSaver, and Student Loan deductions.">
+  <title>NZ PAYE &amp; KiwiSaver Calc</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">NZ PAYE &amp; KiwiSaver</strong>
+          <span class="region-badge" data-text="regionBadge">NZ Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help &amp; Tax Rules" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Estimated take-home pay</span>
+        <span id="taxCodePill" class="status-pill">Tax code: M</span>
+      </div>
+      <div class="hero-metric">
+        <output id="netPayValue" dir="ltr">$0.00</output>
+        <span id="periodSuffix" class="sub-metric">/ fortnight</span>
+      </div>
+      <div class="hero-foot">
+        <span class="muted"><span data-text="grossPayLabel">Gross pay</span> <strong id="heroGross" class="num" dir="ltr">$0.00</strong></span>
+        <strong id="keepPct" class="num accent-text" dir="ltr">Keep 0%</strong>
+      </div>
+      <div class="period-row" role="group" aria-label="Pay frequency">
+        <button type="button" class="pill-sm" data-period="weekly" data-text="periodWeekly">Weekly</button>
+        <button type="button" class="pill-sm" data-period="fortnightly" data-text="periodFortnightly">Fortnightly</button>
+        <button type="button" class="pill-sm" data-period="monthly" data-text="periodMonthly">Monthly</button>
+        <button type="button" class="pill-sm" data-period="annual" data-text="periodAnnual">Annual</button>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <span class="label" data-text="inputModeLabel">Income input</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="mode-btn" data-mode="salary" data-text="modeSalary">Annual salary</button>
+          <button type="button" class="mode-btn" data-mode="hourly" data-text="modeHourly">Hourly rate</button>
+        </div>
+      </div>
+
+      <div id="salaryGroup" class="field">
+        <label for="salary" class="label" data-text="salaryLabel">Annual gross salary (NZD)</label>
+        <div class="stepper">
+          <button id="salaryDown" type="button" aria-label="-$2,000">−2k</button>
+          <input id="salary" type="number" inputmode="numeric" min="0" max="2000000" step="500" value="85000">
+          <button id="salaryUp" type="button" aria-label="+$2,000">+2k</button>
+        </div>
+        <input id="salaryRange" type="range" min="20000" max="250000" step="1000" value="85000" aria-label="Annual salary slider">
+        <div class="preset-row" role="group" aria-label="Salary presets">
+          <button type="button" class="preset-btn" data-preset="50000">$50k</button>
+          <button type="button" class="preset-btn" data-preset="75000">$75k</button>
+          <button type="button" class="preset-btn" data-preset="100000">$100k</button>
+          <button type="button" class="preset-btn" data-preset="130000">$130k</button>
+        </div>
+      </div>
+
+      <div id="hourlyGroup" class="field" hidden>
+        <div class="num-grid">
+          <div class="field">
+            <label for="hourlyRate" class="label" data-text="hourlyLabel">Hourly rate (NZD)</label>
+            <div class="stepper">
+              <button id="hourlyDown" type="button" aria-label="-$1">−1</button>
+              <input id="hourlyRate" type="number" inputmode="decimal" min="0" max="500" step="0.5" value="35">
+              <button id="hourlyUp" type="button" aria-label="+$1">+1</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="hoursPerWeek" class="label" data-text="hoursLabel">Hours per week</label>
+            <div class="stepper">
+              <button id="hoursDown" type="button" aria-label="-2h">−2h</button>
+              <input id="hoursPerWeek" type="number" inputmode="decimal" min="1" max="80" step="0.5" value="40">
+              <button id="hoursUp" type="button" aria-label="+2h">+2h</button>
+            </div>
+          </div>
+        </div>
+        <small id="hourlyEquiv" class="muted num"></small>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="kiwiSaverLabel">KiwiSaver (employee)</span>
+        <div class="ks-grid" role="group">
+          <button type="button" class="ks-btn" data-ks="0" data-text="ksOff">0%</button>
+          <button type="button" class="ks-btn" data-ks="3">3%</button>
+          <button type="button" class="ks-btn" data-ks="4">4%</button>
+          <button type="button" class="ks-btn" data-ks="6">6%</button>
+          <button type="button" class="ks-btn" data-ks="8">8%</button>
+          <button type="button" class="ks-btn" data-ks="10">10%</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="studentLoanLabel">Student loan (12% over $24,128/yr)</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="mode-btn" data-sl="0" data-text="slNo">No (Code M)</button>
+          <button type="button" class="mode-btn" data-sl="1" data-text="slYes">Yes — 12% (M SL)</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="chartTitle">Pay split</h2>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-net"></i><span data-text="legNet">Net</span></span>
+          <span class="leg-item"><i class="swatch swatch-tax"></i><span data-text="legTax">PAYE</span></span>
+          <span class="leg-item"><i class="swatch swatch-acc"></i><span data-text="legAcc">ACC</span></span>
+          <span class="leg-item"><i class="swatch swatch-ks"></i><span data-text="legKs">KiwiSaver</span></span>
+          <span class="leg-item"><i class="swatch swatch-sl"></i><span data-text="legSl">Loan</span></span>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="splitSvg" viewBox="0 0 640 24" preserveAspectRatio="none" role="img" aria-label="Pay breakdown bar"></svg>
+      </div>
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="bdGross">Gross pay</span>
+          <strong id="bdGross" class="num" dir="ltr">$0.00</strong>
+          <small id="bdAnnualGross" class="muted num" dir="ltr"></small>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdTax">PAYE income tax</span>
+          <strong id="bdTax" class="num" dir="ltr">$0.00</strong>
+          <small id="bdTopBracket" class="muted num" dir="ltr"></small>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdAcc">ACC Earner's Levy</span>
+          <strong id="bdAcc" class="num" dir="ltr">$0.00</strong>
+          <small id="bdAccNote" class="muted num" dir="ltr"></small>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdKs">KiwiSaver</span>
+          <strong id="bdKs" class="num" dir="ltr">$0.00</strong>
+          <small id="bdKsNote" class="muted num" dir="ltr"></small>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdSl">Student Loan</span>
+          <strong id="bdSl" class="num" dir="ltr">$0.00</strong>
+          <small id="bdSlNote" class="muted num" dir="ltr"></small>
+        </div>
+        <div class="bd-cell bd-net-cell">
+          <span data-text="bdNet">Net take-home</span>
+          <strong id="bdNet" class="num accent-text" dir="ltr">$0.00</strong>
+          <small id="bdAnnualNet" class="muted num" dir="ltr"></small>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Tax Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">New Zealand (NZ) 2025–2026 Tax Rules &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="nz-paye-kiwi.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=nz-paye-kiwi&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>
