@@ -46,3 +46,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs nz-paye-kiwi
 ## 已知限制與下一步
 - 不含 IETC（Independent Earner Tax Credit）、次要稅碼（S/SH/ST）或特殊減免（如 tailored tax code）。
 - 下一步：由「GH 發布員」單線建倉 `peterkuo/nz-paye-kiwi`、推送 `main`、啟用 Pages 與投遞 `directory-queue`（`data-region="NZ"` + `Beta`）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-27T00:35:40.678Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/nz-paye-kiwi（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/nz-paye-kiwi/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs nz-paye-kiwi --sync --queue` 投遞至 `webApps` 待合批收錄。
