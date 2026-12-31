@@ -1,0 +1,127 @@
+{
+  "appId": "nz-paye-kiwi",
+  "defaultEvaluationDate": "2026-06-01",
+  "defaults": {
+    "grossAnnualSalaryNzd": "78100.00",
+    "kiwisaverRatePct": "3.5",
+    "payFrequency": "fortnightly"
+  },
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "grouped": [
+        "78,100.00",
+        null
+      ],
+      "min": "0",
+      "max": "500000000",
+      "extra": [
+        ["0.00", 0],
+        ["15600", 1560000],
+        ["78100.00", 7810000],
+        ["156641.00", 15664100],
+        ["-1.00", null],
+        ["78100.123", null]
+      ],
+      "basis": "NZ-PAYE-SALARY: Strict non-negative NZD annual salary parser (0.00..5000000.00, 2 decimal places / cents, ungrouped, unsigned)"
+    },
+    "fields": {
+      "grossSalaryField": {
+        "field": "grossAnnualSalaryNzd",
+        "outputId": "incomeTaxNzd",
+        "evaluationDate": "2026-06-01",
+        "valid": ["100000.00", 2287750],
+        "cases": [["", null], ["-1.00", null], ["5000000.01", null], ["100,000.00", null], ["100000.123", null]],
+        "basis": "Annual gross PAYE salary in NZD (0.00..5000000.00, ungrouped, <=2dp)"
+      },
+      "kiwisaverRateField": {
+        "field": "kiwisaverRatePct",
+        "outputId": "kiwisaverEmployeeNzd",
+        "evaluationDate": "2026-06-01",
+        "valid": ["4", 312400],
+        "cases": [["", null], ["2", null], ["5", null], ["12", null]],
+        "basis": "KiwiSaver employee contribution rate enum (0 / 3 / 3.5 / 4 / 6 / 8 / 10)"
+      },
+      "payFrequencyField": {
+        "field": "payFrequency",
+        "outputId": "netPerPayNzd",
+        "evaluationDate": "2026-06-01",
+        "valid": ["annual", 5834925],
+        "cases": [["", null], ["daily", null], ["quarterly", null]],
+        "basis": "Pay frequency enum (fortnightly / weekly / monthly / annual)"
+      }
+    },
+    "boundaries": {
+      "taxBracket1To2": {
+        "field": "grossAnnualSalaryNzd",
+        "outputId": "topMarginalRateBps",
+        "evaluationDate": "2026-06-01",
+        "before": ["15599.99", 1050],
+        "at": ["15600.00", 1050],
+        "after": ["15600.01", 1750],
+        "basis": "NZ IRD 2026-27 bracket 1->2 boundary at NZ$15,600 (10.5% -> 17.5%)"
+      },
+      "accCap156641": {
+        "field": "grossAnnualSalaryNzd",
+        "outputId": "accCapped",
+        "evaluationDate": "2026-06-01",
+        "before": ["156640.00", false],
+        "at": ["156641.00", false],
+        "after": ["156641.01", true],
+        "basis": "NZ 2026-27 ACC Earner Levy cap at NZ$156,641.00 (1.75%, max NZ$2,741.22)"
+      },
+      "taxBracket4To5": {
+        "field": "grossAnnualSalaryNzd",
+        "outputId": "topMarginalRateBps",
+        "evaluationDate": "2026-06-01",
+        "before": ["179999.99", 3300],
+        "at": ["180000.00", 3300],
+        "after": ["180000.01", 3900],
+        "basis": "NZ IRD 2026-27 bracket 4->5 boundary at NZ$180,000 (33% -> 39%)"
+      }
+    }
+  },
+  "cases": [
+    ["O01", "LAW-SPEC Case 1: NZ$15,600 exact bracket 1 cap, 3.5% KiwiSaver", {"grossAnnualSalaryNzd": "15600.00", "payFrequency": "annual"}, {"incomeTaxNzd": 163800, "accLevyNzd": 27300, "kiwisaverEmployeeNzd": 54600, "kiwisaverEmployerNzd": 54600, "totalDeductionsNzd": 245700, "netAnnualNzd": 1314300, "accCapped": false, "topMarginalRateBps": 1050}, "15600*10.5%=1638; ACC 1.75%=273; KS 3.5%=546; Net=13143"],
+    ["O02", "LAW-SPEC Case 2: NZ$53,500 exact bracket 2 cap, 3.5% KiwiSaver", {"grossAnnualSalaryNzd": "53500.00", "payFrequency": "annual"}, {"incomeTaxNzd": 827050, "accLevyNzd": 93625, "kiwisaverEmployeeNzd": 187250, "kiwisaverEmployerNzd": 187250, "totalDeductionsNzd": 1107925, "netAnnualNzd": 4242075, "accCapped": false, "topMarginalRateBps": 1750}, "Tax=1638+6632.50=8270.50; ACC=936.25; KS=1872.50; Net=42420.75"],
+    ["O03", "LAW-SPEC Case 3: NZ$78,100 default fortnightly, 3.5% KiwiSaver", {}, {"incomeTaxNzd": 1565050, "accLevyNzd": 136675, "kiwisaverEmployeeNzd": 273350, "kiwisaverEmployerNzd": 273350, "totalDeductionsNzd": 1975075, "netAnnualNzd": 5834925, "grossPerPayNzd": 300385, "netPerPayNzd": 224420, "accCapped": false, "topMarginalRateBps": 3000}, "Tax=8270.50+7380=15650.50; ACC=1366.75; KS=2733.50; Net=58349.25; /26=2244.20"],
+    ["O04", "LAW-SPEC Case 4: NZ$100,000 annual, 3.5% KiwiSaver", {"grossAnnualSalaryNzd": "100000.00", "payFrequency": "annual"}, {"incomeTaxNzd": 2287750, "accLevyNzd": 175000, "kiwisaverEmployeeNzd": 350000, "kiwisaverEmployerNzd": 350000, "totalDeductionsNzd": 2812750, "netAnnualNzd": 7187250, "accCapped": false, "topMarginalRateBps": 3300}, "Tax=15650.50+21900*33%=22877.50; ACC=1750; KS=3500; Net=71872.50"],
+    ["O05", "LAW-SPEC Case 5: NZ$200,000 annual, ACC capped NZ$2,741.22, 3.5% KS", {"grossAnnualSalaryNzd": "200000.00", "payFrequency": "annual"}, {"incomeTaxNzd": 5707750, "accLevyNzd": 274122, "kiwisaverEmployeeNzd": 700000, "kiwisaverEmployerNzd": 700000, "totalDeductionsNzd": 6681872, "netAnnualNzd": 13318128, "accCapped": true, "topMarginalRateBps": 3900}, "Tax=49277.50+20000*39%=57077.50; ACC capped 156641*1.75%=2741.22; KS=7000; Net=133181.28"],
+    ["O06", "Zero income boundary (NZ$0.00)", {"grossAnnualSalaryNzd": "0.00", "payFrequency": "annual"}, {"incomeTaxNzd": 0, "accLevyNzd": 0, "kiwisaverEmployeeNzd": 0, "kiwisaverEmployerNzd": 0, "totalDeductionsNzd": 0, "netAnnualNzd": 0, "accCapped": false, "topMarginalRateBps": 1050, "effectiveTaxAndAccBps": 0, "takeHomePctBps": 0}, "Zero salary yields 0 tax, 0 ACC, 0 KS, 0% effective", "2026-06-01", "boundary"],
+    ["O07", "Minimal income NZ$1.00 HALF_UP rounding", {"grossAnnualSalaryNzd": "1.00", "payFrequency": "annual"}, {"incomeTaxNzd": 11, "accLevyNzd": 2, "kiwisaverEmployeeNzd": 4, "totalDeductionsNzd": 17, "netAnnualNzd": 83}, "Tax=0.105->0.11; ACC=0.0175->0.02; KS=0.035->0.04; Net=0.83", "2026-06-01", "boundary"],
+    ["O08", "Bracket 1 just below cap (NZ$15,599.99, 0% KS)", {"grossAnnualSalaryNzd": "15599.99", "kiwisaverRatePct": "0", "payFrequency": "annual"}, {"incomeTaxNzd": 163800, "accLevyNzd": 27300, "kiwisaverEmployeeNzd": 0, "kiwisaverEmployerNzd": 0, "netAnnualNzd": 1368899, "topMarginalRateBps": 1050}, "Just below 15600 stays in 10.5% top bracket", "2026-06-01", "boundary"],
+    ["O09", "Bracket 2 entry (NZ$15,600.01, 0% KS)", {"grossAnnualSalaryNzd": "15600.01", "kiwisaverRatePct": "0", "payFrequency": "annual"}, {"incomeTaxNzd": 163800, "accLevyNzd": 27300, "kiwisaverEmployeeNzd": 0, "netAnnualNzd": 1368901, "topMarginalRateBps": 1750}, "0.01 above 15600 enters 17.5% marginal bracket", "2026-06-01", "boundary"],
+    ["O10", "Bracket 2 mid-range (NZ$30,000, 3.5% KS)", {"grossAnnualSalaryNzd": "30000.00", "payFrequency": "annual"}, {"incomeTaxNzd": 415800, "accLevyNzd": 52500, "kiwisaverEmployeeNzd": 105000, "netAnnualNzd": 2426700, "topMarginalRateBps": 1750}, "Tax=1638+14400*17.5%=4158; ACC=525; KS=1050; Net=24267"],
+    ["O11", "Bracket 3 entry (NZ$53,501, 3.5% KS)", {"grossAnnualSalaryNzd": "53501.00", "payFrequency": "annual"}, {"incomeTaxNzd": 827080, "accLevyNzd": 93627, "kiwisaverEmployeeNzd": 187254, "netAnnualNzd": 4242139, "topMarginalRateBps": 3000}, "Tax=8270.50+0.30=8270.80; ACC=936.27; KS=1872.54; Net=42421.39", "2026-06-01", "boundary"],
+    ["O12", "Bracket 3 mid-range (NZ$65,000, 3.5% KS)", {"grossAnnualSalaryNzd": "65000.00", "payFrequency": "annual"}, {"incomeTaxNzd": 1172050, "accLevyNzd": 113750, "kiwisaverEmployeeNzd": 227500, "netAnnualNzd": 4986700, "topMarginalRateBps": 3000}, "Tax=8270.50+11500*30%=11720.50; ACC=1137.50; KS=2275; Net=49867"],
+    ["O13", "Bracket 4 entry (NZ$78,101, 3.5% KS)", {"grossAnnualSalaryNzd": "78101.00", "payFrequency": "annual"}, {"incomeTaxNzd": 1565083, "accLevyNzd": 136677, "kiwisaverEmployeeNzd": 273354, "netAnnualNzd": 5834986, "topMarginalRateBps": 3300}, "Tax=15650.50+0.33=15650.83; ACC=1366.77; KS=2733.54; Net=58349.86", "2026-06-01", "boundary"],
+    ["O14", "Regression guard: old 2025-26 ACC cap NZ$152,790 is uncapped in 2026-27", {"grossAnnualSalaryNzd": "152790.00", "payFrequency": "annual"}, {"incomeTaxNzd": 4029820, "accLevyNzd": 267383, "kiwisaverEmployeeNzd": 534765, "netAnnualNzd": 10447032, "accCapped": false}, "152790*1.75%=2673.825->2673.83 (not old 2551.59); uncapped under 2026-27 $156,641 cap"],
+    ["O15", "ACC cap just below (NZ$156,640, 0% KS)", {"grossAnnualSalaryNzd": "156640.00", "kiwisaverRatePct": "0", "payFrequency": "annual"}, {"incomeTaxNzd": 4156870, "accLevyNzd": 274120, "netAnnualNzd": 11233010, "accCapped": false}, "156640*1.75%=2741.20; accCapped=false", "2026-06-01", "boundary"],
+    ["O16", "ACC cap exact (NZ$156,641.00, 0% KS)", {"grossAnnualSalaryNzd": "156641.00", "kiwisaverRatePct": "0", "payFrequency": "annual"}, {"incomeTaxNzd": 4156903, "accLevyNzd": 274122, "netAnnualNzd": 11233075, "accCapped": false}, "156641*1.75%=2741.2175->2741.22; exact cap boundary", "2026-06-01", "boundary"],
+    ["O17", "ACC cap exceeded by 1 cent (NZ$156,641.01, 0% KS)", {"grossAnnualSalaryNzd": "156641.01", "kiwisaverRatePct": "0", "payFrequency": "annual"}, {"incomeTaxNzd": 4156903, "accLevyNzd": 274122, "netAnnualNzd": 11233076, "accCapped": true}, "ACC stays capped at 2741.22; accCapped=true", "2026-06-01", "boundary"],
+    ["O18", "Bracket 4 exact cap (NZ$180,000, 3.5% KS)", {"grossAnnualSalaryNzd": "180000.00", "payFrequency": "annual"}, {"incomeTaxNzd": 4927750, "accLevyNzd": 274122, "kiwisaverEmployeeNzd": 630000, "netAnnualNzd": 12168128, "accCapped": true, "topMarginalRateBps": 3300}, "Tax=49277.50; ACC=2741.22; KS=6300; Net=121681.28", "2026-06-01", "boundary"],
+    ["O19", "Bracket 5 entry (NZ$180,001, 3.5% KS)", {"grossAnnualSalaryNzd": "180001.00", "payFrequency": "annual"}, {"incomeTaxNzd": 4927789, "accLevyNzd": 274122, "kiwisaverEmployeeNzd": 630004, "netAnnualNzd": 12168185, "accCapped": true, "topMarginalRateBps": 3900}, "Tax=49277.50+0.39=49277.89; top bracket 39%", "2026-06-01", "boundary"],
+    ["O20", "High earner NZ$300,000 (3.5% KS)", {"grossAnnualSalaryNzd": "300000.00", "payFrequency": "annual"}, {"incomeTaxNzd": 9607750, "accLevyNzd": 274122, "kiwisaverEmployeeNzd": 1050000, "netAnnualNzd": 19068128, "accCapped": true, "topMarginalRateBps": 3900}, "Tax=49277.50+120000*39%=96077.50; ACC=2741.22; KS=10500; Net=190681.28"],
+    ["O21", "KiwiSaver 0% opt-out on NZ$100,000", {"grossAnnualSalaryNzd": "100000.00", "kiwisaverRatePct": "0", "payFrequency": "annual"}, {"incomeTaxNzd": 2287750, "accLevyNzd": 175000, "kiwisaverEmployeeNzd": 0, "kiwisaverEmployerNzd": 0, "netAnnualNzd": 7537250}, "0% KS yields 0 employee and 0 employer match; Net=75372.50"],
+    ["O22", "KiwiSaver 3% temporary rate reduction on NZ$100,000", {"grossAnnualSalaryNzd": "100000.00", "kiwisaverRatePct": "3", "payFrequency": "annual"}, {"incomeTaxNzd": 2287750, "accLevyNzd": 175000, "kiwisaverEmployeeNzd": 300000, "kiwisaverEmployerNzd": 350000, "netAnnualNzd": 7237250}, "3% employee KS=3000; compulsory 3.5% employer match=3500; Net=72372.50"],
+    ["O23", "KiwiSaver 4% on NZ$100,000", {"grossAnnualSalaryNzd": "100000.00", "kiwisaverRatePct": "4", "payFrequency": "annual"}, {"incomeTaxNzd": 2287750, "accLevyNzd": 175000, "kiwisaverEmployeeNzd": 400000, "kiwisaverEmployerNzd": 350000, "netAnnualNzd": 7137250}, "4% employee KS=4000; employer=3500; Net=71372.50"],
+    ["O24", "KiwiSaver 6% on NZ$100,000", {"grossAnnualSalaryNzd": "100000.00", "kiwisaverRatePct": "6", "payFrequency": "annual"}, {"incomeTaxNzd": 2287750, "accLevyNzd": 175000, "kiwisaverEmployeeNzd": 600000, "kiwisaverEmployerNzd": 350000, "netAnnualNzd": 6937250}, "6% employee KS=6000; employer=3500; Net=69372.50"],
+    ["O25", "KiwiSaver 8% on NZ$100,000", {"grossAnnualSalaryNzd": "100000.00", "kiwisaverRatePct": "8", "payFrequency": "annual"}, {"incomeTaxNzd": 2287750, "accLevyNzd": 175000, "kiwisaverEmployeeNzd": 800000, "kiwisaverEmployerNzd": 350000, "netAnnualNzd": 6737250}, "8% employee KS=8000; employer=3500; Net=67372.50"],
+    ["O26", "KiwiSaver 10% on NZ$100,000", {"grossAnnualSalaryNzd": "100000.00", "kiwisaverRatePct": "10", "payFrequency": "annual"}, {"incomeTaxNzd": 2287750, "accLevyNzd": 175000, "kiwisaverEmployeeNzd": 1000000, "kiwisaverEmployerNzd": 350000, "netAnnualNzd": 6537250}, "10% employee KS=10000; employer=3500; Net=65372.50"],
+    ["O27", "Weekly pay frequency on NZ$100,000 (3.5% KS)", {"grossAnnualSalaryNzd": "100000.00", "payFrequency": "weekly"}, {"netAnnualNzd": 7187250, "grossPerPayNzd": 192308, "netPerPayNzd": 138216}, "100000/52=1923.08; 71872.50/52=1382.16"],
+    ["O28", "Monthly pay frequency on NZ$100,000 (3.5% KS, HALF_UP .5 cent)", {"grossAnnualSalaryNzd": "100000.00", "payFrequency": "monthly"}, {"netAnnualNzd": 7187250, "grossPerPayNzd": 833333, "netPerPayNzd": 598938}, "100000/12=8333.33; 71872.50/12=5989.375->5989.38 HALF_UP"],
+    ["O29", "Fortnightly pay frequency on NZ$100,000 (3.5% KS)", {"grossAnnualSalaryNzd": "100000.00", "payFrequency": "fortnightly"}, {"netAnnualNzd": 7187250, "grossPerPayNzd": 384615, "netPerPayNzd": 276433}, "100000/26=3846.15; 71872.50/26=2764.33"],
+    ["O30", "Monthly pay frequency on NZ$200,000 (3.5% KS)", {"grossAnnualSalaryNzd": "200000.00", "payFrequency": "monthly"}, {"netAnnualNzd": 13318128, "grossPerPayNzd": 1666667, "netPerPayNzd": 1109844}, "200000/12=16666.67; 133181.28/12=11098.44 exact"],
+    ["O31", "Tax year start boundary 2026-04-01 (NZ$85,000, 3.5% KS)", {"grossAnnualSalaryNzd": "85000.00", "payFrequency": "annual"}, {"incomeTaxNzd": 1792750, "accLevyNzd": 148750, "kiwisaverEmployeeNzd": 297500, "netAnnualNzd": 6261000}, "First day of 2026-27 NZ tax year: Tax=17927.50, ACC=1487.50, KS=2975, Net=62610", "2026-04-01", "boundary"],
+    ["O32", "Tax year end boundary 2027-03-31 (NZ$120,000, 4% KS)", {"grossAnnualSalaryNzd": "120000.00", "kiwisaverRatePct": "4", "payFrequency": "annual"}, {"incomeTaxNzd": 2947750, "accLevyNzd": 210000, "kiwisaverEmployeeNzd": 480000, "kiwisaverEmployerNzd": 420000, "netAnnualNzd": 8362250}, "Last day of 2026-27 NZ tax year: Tax=29477.50, ACC=2100, KS=4800, Net=83622.50", "2027-03-31", "boundary"],
+    ["O33", "Fractional cents HALF_UP check (NZ$48,123.45, 3.5% KS)", {"grossAnnualSalaryNzd": "48123.45", "payFrequency": "annual"}, {"incomeTaxNzd": 732960, "accLevyNzd": 84216, "kiwisaverEmployeeNzd": 168432, "netAnnualNzd": 3826737}, "Tax=7329.60375->7329.60; ACC=842.160375->842.16; KS=1684.32075->1684.32; Net=38267.37"],
+    ["O34", "High-income stress test NZ$1,000,000 (10% KS)", {"grossAnnualSalaryNzd": "1000000.00", "kiwisaverRatePct": "10", "payFrequency": "annual"}, {"incomeTaxNzd": 36907750, "accLevyNzd": 274122, "kiwisaverEmployeeNzd": 10000000, "kiwisaverEmployerNzd": 3500000, "netAnnualNzd": 52818128, "accCapped": true, "topMarginalRateBps": 3900}, "Tax=49277.50+820000*39%=369077.50; ACC=2741.22; KS=100000; Net=528181.28"]
+  ]
+}

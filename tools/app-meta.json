@@ -1,0 +1,60 @@
+{
+  "slug": "nz-paye-kiwi",
+  "region": "NZ",
+  "modelFamily": "M11",
+  "defaultLang": "en",
+  "themeColor": "#0f766e",
+  "bgColor": "#f7f7f4",
+  "displayNameEn": "NZ PAYE & KiwiSaver Calc",
+  "displayNameZh": "紐西蘭 PAYE 與 KiwiSaver 實領 (NZ)",
+  "shortName": "NZ PAYE & KiwiSaver",
+  "descriptionEn": "Calculate 2026–27 New Zealand take-home pay offline: IRD progressive PAYE tax brackets (10.5%–39%), 1.75% ACC Earner's Levy (capped at NZ$156,641 / NZ$2,741.22 max), and 3.5% default KiwiSaver employee & employer contributions.",
+  "langs": ["en", "zh-TW"],
+  "presets": {
+    "bracket78k": {
+      "grossAnnualSalaryNzd": "78100.00",
+      "kiwisaverRatePct": "3.5",
+      "payFrequency": "fortnightly"
+    },
+    "salary53k": {
+      "grossAnnualSalaryNzd": "53500.00",
+      "kiwisaverRatePct": "3.5",
+      "payFrequency": "fortnightly"
+    },
+    "salary100k": {
+      "grossAnnualSalaryNzd": "100000.00",
+      "kiwisaverRatePct": "3.5",
+      "payFrequency": "fortnightly"
+    },
+    "high200k": {
+      "grossAnnualSalaryNzd": "200000.00",
+      "kiwisaverRatePct": "3.5",
+      "payFrequency": "monthly"
+    }
+  },
+  "directoryNames": {
+    "en": "NZ PAYE & KiwiSaver Calc",
+    "zh-TW": "紐西蘭 PAYE 與 KiwiSaver 實領 (NZ)",
+    "zh-CN": "新西兰 PAYE 与 KiwiSaver 实领 (NZ)",
+    "ja": "NZ PAYE・KiwiSaver 手取り計算",
+    "ko": "뉴질랜드 PAYE · 키위세이버 실수령 (NZ)",
+    "es": "Calculadora PAYE y KiwiSaver (NZ)",
+    "pt": "Calculadora PAYE e KiwiSaver (NZ)",
+    "fr": "Calculateur PAYE et KiwiSaver (NZ)",
+    "de": "NZ PAYE & KiwiSaver Netto-Rechner",
+    "it": "Calcolatore PAYE e KiwiSaver (NZ)",
+    "ru": "Калькулятор PAYE и KiwiSaver (НЗ)",
+    "tr": "Yeni Zelanda PAYE & KiwiSaver Hesap",
+    "ar": "حاسبة ضريبة PAYE وKiwiSaver (نيوزيلندا)",
+    "hi": "न्यूज़ीलैंड PAYE और KiwiSaver कैलकुलेटर",
+    "bn": "নিউজিল্যান্ড PAYE ও KiwiSaver ক্যালকুলেটর",
+    "id": "Kalkulator PAYE & KiwiSaver (NZ)",
+    "vi": "Tính lương PAYE & KiwiSaver (NZ)",
+    "th": "คำนวณเงินเดือน PAYE & KiwiSaver (NZ)"
+  },
+  "lawScopeZh": "紐西蘭稅務局（IRD）2026–27 所得稅五級累進稅率（10.5%–39%）、ACC 薪資稅（1.75%，上限 NZ$156,641 最高 NZ$2,741.22）與 KiwiSaver 預設提撥率（自 2026-04-01 起調升至 3.5%）之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "紐西蘭 2026–27 PAYE 所得稅、ACC 1.75% 上限與 KiwiSaver 3.5% 即時試算、情境預設、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（年淨實領、每期實領、PAYE＋ACC）與完整明細",
+  "phoneReasonZh": "行動裝置快速查詢紐西蘭 2026–27 稅後實領、ACC 上限與 KiwiSaver 3.5% 扣款",
+  "desktopReasonZh": "桌面瀏覽器核對 2026–27 IRD 五級距稅額、ACC 1.75% 上限與 A4 列印存檔"
+}

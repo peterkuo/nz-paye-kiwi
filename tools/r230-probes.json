@@ -1,0 +1,187 @@
+{
+  "amount": {
+    "digits": 2,
+    "decimal": ".",
+    "group": ",",
+    "allowGrouping": false,
+    "allowSpaceGrouping": false,
+    "signed": false,
+    "empty": null,
+    "zero": 0,
+    "grouped": [
+      "78,100.00",
+      null
+    ],
+    "min": "0",
+    "max": "500000000",
+    "extra": [
+      [
+        "0.00",
+        0
+      ],
+      [
+        "15600",
+        1560000
+      ],
+      [
+        "78100.00",
+        7810000
+      ],
+      [
+        "156641.00",
+        15664100
+      ],
+      [
+        "-1.00",
+        null
+      ],
+      [
+        "78100.123",
+        null
+      ]
+    ],
+    "basis": "NZ-PAYE-SALARY: Strict non-negative NZD annual salary parser (0.00..5000000.00, 2 decimal places / cents, ungrouped, unsigned)"
+  },
+  "fields": {
+    "grossSalaryField": {
+      "field": "grossAnnualSalaryNzd",
+      "outputId": "incomeTaxNzd",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "100000.00",
+        2287750
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "5000000.01",
+          null
+        ],
+        [
+          "100,000.00",
+          null
+        ],
+        [
+          "100000.123",
+          null
+        ]
+      ],
+      "basis": "Annual gross PAYE salary in NZD (0.00..5000000.00, ungrouped, <=2dp)"
+    },
+    "kiwisaverRateField": {
+      "field": "kiwisaverRatePct",
+      "outputId": "kiwisaverEmployeeNzd",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "4",
+        312400
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "2",
+          null
+        ],
+        [
+          "5",
+          null
+        ],
+        [
+          "12",
+          null
+        ]
+      ],
+      "basis": "KiwiSaver employee contribution rate enum (0 / 3 / 3.5 / 4 / 6 / 8 / 10)"
+    },
+    "payFrequencyField": {
+      "field": "payFrequency",
+      "outputId": "netPerPayNzd",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "annual",
+        5834925
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "daily",
+          null
+        ],
+        [
+          "quarterly",
+          null
+        ]
+      ],
+      "basis": "Pay frequency enum (fortnightly / weekly / monthly / annual)"
+    }
+  },
+  "boundaries": {
+    "taxBracket1To2": {
+      "field": "grossAnnualSalaryNzd",
+      "outputId": "topMarginalRateBps",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "15599.99",
+        1050
+      ],
+      "at": [
+        "15600.00",
+        1050
+      ],
+      "after": [
+        "15600.01",
+        1750
+      ],
+      "basis": "NZ IRD 2026-27 bracket 1->2 boundary at NZ$15,600 (10.5% -> 17.5%)"
+    },
+    "accCap156641": {
+      "field": "grossAnnualSalaryNzd",
+      "outputId": "accCapped",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "156640.00",
+        false
+      ],
+      "at": [
+        "156641.00",
+        false
+      ],
+      "after": [
+        "156641.01",
+        true
+      ],
+      "basis": "NZ 2026-27 ACC Earner Levy cap at NZ$156,641.00 (1.75%, max NZ$2,741.22)"
+    },
+    "taxBracket4To5": {
+      "field": "grossAnnualSalaryNzd",
+      "outputId": "topMarginalRateBps",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "179999.99",
+        3300
+      ],
+      "at": [
+        "180000.00",
+        3300
+      ],
+      "after": [
+        "180000.01",
+        3900
+      ],
+      "basis": "NZ IRD 2026-27 bracket 4->5 boundary at NZ$180,000 (33% -> 39%)"
+    }
+  }
+}

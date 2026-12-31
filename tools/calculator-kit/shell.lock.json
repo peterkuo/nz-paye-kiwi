@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "nz-paye-kiwi",
+  "defaultLang": "en",
+  "accent": "#0f766e",
+  "accentSoft": "#f0fdfa",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "faad744acb145ce6444dd3f8227a05fbf3dfbb6fc6d3f8d1055746dc520c1a16",
+    "site.js": "4c85ce915ec6a8260d6087a08aa61f99ee2b3b12d39e832c6128ebb430414fb9",
+    "download.js": "b8471561f8e2bf5a080d0e007dbffa3215235c1f17f386619dbbaf2f6be17d67",
+    "style.css": "e08aa516695755d4378d8a67843fb65bbca44729a08509923f4e57b2fcf03d11"
+  }
+}

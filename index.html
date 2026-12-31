@@ -1,22 +1,26 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="NZ">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="NZ PAYE & KiwiSaver Calc — offline New Zealand take-home pay estimator with 2025–2026 IRD PAYE brackets, ACC Earner's Levy, KiwiSaver (3%–10%), and 12% Student Loan repayments.">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="description" content="Calculate 2026–27 New Zealand take-home pay offline: IRD progressive PAYE tax brackets (10.5%–39%), 1.75% ACC Earner's Levy (capped at NZ$156,641 / NZ$2,741.22 max), and 3.5% default KiwiSaver employee &amp; employer contributions.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="NZ PAYE & KiwiSaver Calc">
-  <meta property="og:description" content="Calculate New Zealand take-home pay offline with 2025–2026 IRD PAYE brackets, ACC Earner's Levy, KiwiSaver, and Student Loan deductions.">
-  <title>NZ PAYE &amp; KiwiSaver Calc</title>
+  <meta property="og:title" content="NZ PAYE &amp; KiwiSaver Calc (2026–27)">
+  <meta property="og:description" content="Offline 2026–27 New Zealand take-home pay calculator with IRD PAYE brackets, 1.75% ACC Earner's Levy (NZ$156,641 cap), and 3.5% default KiwiSaver.">
+  <title>NZ PAYE &amp; KiwiSaver Calc (2026–27)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
@@ -25,222 +29,190 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main>
+  <a class="skip-link" href="#main" data-text="skipToMain">Skip to calculator</a>
+  <main id="main">
     <header class="topbar">
       <div class="brand">
         <div class="title-row">
-          <strong id="appTitle">NZ PAYE &amp; KiwiSaver</strong>
-          <span class="region-badge" data-text="regionBadge">NZ Only</span>
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M7 16V8l5 5 5-5v8" fill="none"></path>
+          </svg>
+          <strong data-text="appName">NZ PAYE &amp; KiwiSaver 2026–27</strong>
         </div>
-        <span class="ver-wrap" dir="ltr">
-          <small id="version"></small>
-          <small class="beta-tag">· Beta</small>
-          <small class="byline">by TaiOne</small>
-        </span>
+        <span class="sub" data-text="appSub">IRD PAYE 10.5%–39% · ACC 1.75% (Cap $156,641) · KiwiSaver 3.5%</span>
       </div>
       <div class="top-actions">
-        <select id="language" aria-label="Language"></select>
-        <button id="help" type="button" aria-label="Help &amp; Tax Rules" aria-haspopup="dialog">?</button>
+        <label class="sr-only" for="langSelect" data-text="langLabel">Language</label>
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="en" selected>EN</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="nz-paye-kiwi-offline.html" data-text="offlineSave" data-title="offlineTitle">Offline version</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">About</button>
       </div>
     </header>
 
-    <section class="card hero-card" aria-live="polite">
-      <div class="hero-head">
-        <span class="label" data-text="heroLabel">Estimated take-home pay</span>
-        <span id="taxCodePill" class="status-pill">Tax code: M</span>
-      </div>
-      <div class="hero-metric">
-        <output id="netPayValue" dir="ltr">$0.00</output>
-        <span id="periodSuffix" class="sub-metric">/ fortnight</span>
-      </div>
-      <div class="hero-foot">
-        <span class="muted"><span data-text="grossPayLabel">Gross pay</span> <strong id="heroGross" class="num" dir="ltr">$0.00</strong></span>
-        <strong id="keepPct" class="num accent-text" dir="ltr">Keep 0%</strong>
-      </div>
-      <div class="period-row" role="group" aria-label="Pay frequency">
-        <button type="button" class="pill-sm" data-period="weekly" data-text="periodWeekly">Weekly</button>
-        <button type="button" class="pill-sm" data-period="fortnightly" data-text="periodFortnightly">Fortnightly</button>
-        <button type="button" class="pill-sm" data-period="monthly" data-text="periodMonthly">Monthly</button>
-        <button type="button" class="pill-sm" data-period="annual" data-text="periodAnnual">Annual</button>
-      </div>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">NZ 2026–27 Tax Year (1 Apr 2026 – 31 Mar 2027) · ACC 1.75% Cap NZ$156,641 · KiwiSaver 3.5% Default</span>
+    </div>
+
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
+
+    <section class="mobile-summary-strip" aria-label="NZ Take-Home Summary">
+      <div class="ms-item"><span data-text="msNetAnnual">Annual Net</span><strong id="msNetAnnualVal">NZ$58,349.25</strong></div>
+      <div class="ms-item"><span data-text="msNetPerPay">Per Pay</span><strong id="msNetPerPayVal">NZ$2,244.20</strong></div>
+      <div class="ms-item"><span data-text="msTaxAcc">PAYE + ACC</span><strong id="msTaxAccVal">NZ$17,017.25</strong></div>
     </section>
 
-    <section class="card controls-card">
-      <div class="field">
-        <span class="label" data-text="inputModeLabel">Income input</span>
-        <div class="mode-row" role="group">
-          <button type="button" class="mode-btn" data-mode="salary" data-text="modeSalary">Annual salary</button>
-          <button type="button" class="mode-btn" data-mode="hourly" data-text="modeHourly">Hourly rate</button>
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">Salary &amp; KiwiSaver Inputs (2026–27)</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">Reset</button>
         </div>
-      </div>
 
-      <div id="salaryGroup" class="field">
-        <label for="salary" class="label" data-text="salaryLabel">Annual gross salary (NZD)</label>
-        <div class="stepper">
-          <button id="salaryDown" type="button" aria-label="-$2,000">−2k</button>
-          <input id="salary" type="number" inputmode="numeric" min="0" max="2000000" step="500" value="85000">
-          <button id="salaryUp" type="button" aria-label="+$2,000">+2k</button>
+        <div class="preset-row" role="group" aria-label="Quick scenarios">
+          <button type="button" class="chip" data-preset="salary53k" data-text="preset53k">NZ$53.5k</button>
+          <button type="button" class="chip" data-preset="bracket78k" data-text="preset78k">NZ$78.1k</button>
+          <button type="button" class="chip" data-preset="salary100k" data-text="preset100k">NZ$100k</button>
+          <button type="button" class="chip" data-preset="high200k" data-text="preset200k">NZ$200k (ACC Cap)</button>
         </div>
-        <input id="salaryRange" type="range" min="20000" max="250000" step="1000" value="85000" aria-label="Annual salary slider">
-        <div class="preset-row" role="group" aria-label="Salary presets">
-          <button type="button" class="preset-btn" data-preset="50000">$50k</button>
-          <button type="button" class="preset-btn" data-preset="75000">$75k</button>
-          <button type="button" class="preset-btn" data-preset="100000">$100k</button>
-          <button type="button" class="preset-btn" data-preset="130000">$130k</button>
-        </div>
-      </div>
 
-      <div id="hourlyGroup" class="field" hidden>
-        <div class="num-grid">
-          <div class="field">
-            <label for="hourlyRate" class="label" data-text="hourlyLabel">Hourly rate (NZD)</label>
-            <div class="stepper">
-              <button id="hourlyDown" type="button" aria-label="-$1">−1</button>
-              <input id="hourlyRate" type="number" inputmode="decimal" min="0" max="500" step="0.5" value="35">
-              <button id="hourlyUp" type="button" aria-label="+$1">+1</button>
-            </div>
+        <div class="fields-grid">
+          <div class="field field-wide">
+            <label for="grossAnnualSalaryNzd" data-text="lblSalary">Annual Gross Salary (NZD)</label>
+            <input id="grossAnnualSalaryNzd" name="grossAnnualSalaryNzd" type="text" inputmode="decimal" autocomplete="off" value="78100.00">
+            <small class="hint" data-text="hintSalary">Annual PAYE salary or wages in NZD (0–5,000,000, ungrouped). ACC Earner's Levy (1.75%) caps at NZ$156,641.</small>
           </div>
-          <div class="field">
-            <label for="hoursPerWeek" class="label" data-text="hoursLabel">Hours per week</label>
-            <div class="stepper">
-              <button id="hoursDown" type="button" aria-label="-2h">−2h</button>
-              <input id="hoursPerWeek" type="number" inputmode="decimal" min="1" max="80" step="0.5" value="40">
-              <button id="hoursUp" type="button" aria-label="+2h">+2h</button>
-            </div>
+          <div class="field field-wide">
+            <label for="kiwisaverRatePct" data-text="lblKiwiSaver">KiwiSaver Rate (Employee)</label>
+            <select id="kiwisaverRatePct" name="kiwisaverRatePct">
+              <option value="0" data-text="ks0">0% (Opted out)</option>
+              <option value="3" data-text="ks3">3% (Temp. reduction)</option>
+              <option value="3.5" data-text="ks35" selected>3.5% (2026 Default)</option>
+              <option value="4" data-text="ks4">4%</option>
+              <option value="6" data-text="ks6">6%</option>
+              <option value="8" data-text="ks8">8%</option>
+              <option value="10" data-text="ks10">10%</option>
+            </select>
+            <small class="hint" data-text="hintKiwiSaver">Default employee &amp; compulsory employer match rose to 3.5% on 1 April 2026.</small>
+          </div>
+          <div class="field field-wide">
+            <label for="payFrequency" data-text="lblFreq">Pay Frequency</label>
+            <select id="payFrequency" name="payFrequency">
+              <option value="fortnightly" data-text="freqFortnightly" selected>Fortnightly (26/yr)</option>
+              <option value="weekly" data-text="freqWeekly">Weekly (52/yr)</option>
+              <option value="monthly" data-text="freqMonthly">Monthly (12/yr)</option>
+              <option value="annual" data-text="freqAnnual">Annual (1/yr)</option>
+            </select>
+            <small class="hint" data-text="hintFreq">Controls the per-pay-period take-home estimate alongside annual figures.</small>
           </div>
         </div>
-        <small id="hourlyEquiv" class="muted num"></small>
-      </div>
 
-      <div class="field">
-        <span class="label" data-text="kiwiSaverLabel">KiwiSaver (employee)</span>
-        <div class="ks-grid" role="group">
-          <button type="button" class="ks-btn" data-ks="0" data-text="ksOff">0%</button>
-          <button type="button" class="ks-btn" data-ks="3">3%</button>
-          <button type="button" class="ks-btn" data-ks="4">4%</button>
-          <button type="button" class="ks-btn" data-ks="6">6%</button>
-          <button type="button" class="ks-btn" data-ks="8">8%</button>
-          <button type="button" class="ks-btn" data-ks="10">10%</button>
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">Save in this browser</span>
+          </label>
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">Clear saved data</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">Confirm clear?</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">Cancel</button>
+          </div>
         </div>
-      </div>
+      </section>
 
-      <div class="field">
-        <span class="label" data-text="studentLoanLabel">Student loan (12% over $24,128/yr)</span>
-        <div class="mode-row" role="group">
-          <button type="button" class="mode-btn" data-sl="0" data-text="slNo">No (Code M)</button>
-          <button type="button" class="mode-btn" data-sl="1" data-text="slYes">Yes — 12% (M SL)</button>
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">2026–27 Take-Home Pay Estimate</h2>
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">Copy</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">Export CSV</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">Share</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">Print A4</button>
+          </div>
         </div>
-      </div>
-    </section>
 
-    <section class="card chart-card">
-      <div class="chart-head">
-        <h2 class="chart-title" data-text="chartTitle">Pay split</h2>
-        <div class="legend" dir="ltr">
-          <span class="leg-item"><i class="swatch swatch-net"></i><span data-text="legNet">Net</span></span>
-          <span class="leg-item"><i class="swatch swatch-tax"></i><span data-text="legTax">PAYE</span></span>
-          <span class="leg-item"><i class="swatch swatch-acc"></i><span data-text="legAcc">ACC</span></span>
-          <span class="leg-item"><i class="swatch swatch-ks"></i><span data-text="legKs">KiwiSaver</span></span>
-          <span class="leg-item"><i class="swatch swatch-sl"></i><span data-text="legSl">Loan</span></span>
-        </div>
-      </div>
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
 
-      <div class="svg-wrap">
-        <svg id="splitSvg" viewBox="0 0 640 24" preserveAspectRatio="none" role="img" aria-label="Pay breakdown bar"></svg>
-      </div>
+        <div class="kpi-grid">
+          <div class="kpi kpi-primary">
+            <span class="kpi-label" data-text="kpiNetAnnual">Annual Take-Home Pay</span>
+            <strong id="kpiNetAnnualVal" class="kpi-value">NZ$58,349.25</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiNetPerPay">Per-Pay Take-Home</span>
+            <strong id="kpiNetPerPayVal" class="kpi-value">NZ$2,244.20</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiTax">Annual PAYE Income Tax</span>
+            <strong id="kpiTaxVal" class="kpi-value">NZ$15,650.50</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiAcc">ACC Earner's Levy (1.75%)</span>
+            <strong id="kpiAccVal" class="kpi-value">NZ$1,366.75</strong>
+          </div>
+        </div>
 
-      <div class="breakdown-grid">
-        <div class="bd-cell">
-          <span data-text="bdGross">Gross pay</span>
-          <strong id="bdGross" class="num" dir="ltr">$0.00</strong>
-          <small id="bdAnnualGross" class="muted num" dir="ltr"></small>
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">Annual &amp; Per-Pay Breakdown (2026–27)</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowGrossAnnual">Gross Annual Salary</dt><dd id="rowGrossAnnualVal">—</dd></div>
+            <div><dt data-text="rowGrossPerPay">Gross Per Pay Period</dt><dd id="rowGrossPerPayVal">—</dd></div>
+            <div><dt data-text="rowTax">IRD PAYE Income Tax</dt><dd id="rowTaxVal">—</dd></div>
+            <div><dt data-text="rowAcc">ACC Earner's Levy (1.75%)</dt><dd id="rowAccVal">—</dd></div>
+            <div><dt data-text="rowKsEmp">KiwiSaver (Employee)</dt><dd id="rowKsEmpVal">—</dd></div>
+            <div><dt data-text="rowTotalDed">Total Annual Deductions</dt><dd id="rowTotalDedVal">—</dd></div>
+            <div><dt data-text="rowNetAnnual">Net Annual Take-Home</dt><dd id="rowNetAnnualVal">—</dd></div>
+            <div><dt data-text="rowNetPerPay">Net Per Pay Period</dt><dd id="rowNetPerPayVal">—</dd></div>
+            <div><dt data-text="rowKsEmpr">Employer KiwiSaver (3.5% ref.)</dt><dd id="rowKsEmprVal">—</dd></div>
+            <div><dt data-text="rowTopBracket">Top Marginal Tax Bracket</dt><dd id="rowTopBracketVal">—</dd></div>
+            <div><dt data-text="rowEffTaxAcc">Effective Tax + ACC Rate</dt><dd id="rowEffTaxAccVal">—</dd></div>
+            <div><dt data-text="rowTakeHomePct">Take-Home Share of Gross</dt><dd id="rowTakeHomePctVal">—</dd></div>
+          </dl>
         </div>
-        <div class="bd-cell">
-          <span data-text="bdTax">PAYE income tax</span>
-          <strong id="bdTax" class="num" dir="ltr">$0.00</strong>
-          <small id="bdTopBracket" class="muted num" dir="ltr"></small>
-        </div>
-        <div class="bd-cell">
-          <span data-text="bdAcc">ACC Earner's Levy</span>
-          <strong id="bdAcc" class="num" dir="ltr">$0.00</strong>
-          <small id="bdAccNote" class="muted num" dir="ltr"></small>
-        </div>
-        <div class="bd-cell">
-          <span data-text="bdKs">KiwiSaver</span>
-          <strong id="bdKs" class="num" dir="ltr">$0.00</strong>
-          <small id="bdKsNote" class="muted num" dir="ltr"></small>
-        </div>
-        <div class="bd-cell">
-          <span data-text="bdSl">Student Loan</span>
-          <strong id="bdSl" class="num" dir="ltr">$0.00</strong>
-          <small id="bdSlNote" class="muted num" dir="ltr"></small>
-        </div>
-        <div class="bd-cell bd-net-cell">
-          <span data-text="bdNet">Net take-home</span>
-          <strong id="bdNet" class="num accent-text" dir="ltr">$0.00</strong>
-          <small id="bdAnnualNet" class="muted num" dir="ltr"></small>
-        </div>
-      </div>
 
-      <div class="action-row">
-        <button id="copySummary" type="button" class="btn-secondary">
-          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          <span data-text="copySummary">Copy summary</span>
-        </button>
-        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
-      </div>
-      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <div class="section-head">
+            <label for="manualCopyArea" data-text="manualCopyLabel">Clipboard blocked — select and copy the text below:</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">Close</button>
+          </div>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">Legal Basis (2026–27) &amp; Scope Limits</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://www.ird.govt.nz/income-tax/income-tax-for-individuals/tax-codes-and-tax-rates-for-individuals/tax-rates-for-individuals" target="_blank" rel="noopener noreferrer">Inland Revenue (IRD NZ) — 2026–27 Individual Income Tax Rates (10.5%–39%) &amp; ACC Earner's Levy (1.75%, Cap NZ$156,641)</a></li>
+        <li><a href="https://www.ird.govt.nz/kiwisaver/kiwisaver-individuals/making-changes-to-my-kiwisaver/changing-my-kiwisaver-contribution-rate" target="_blank" rel="noopener noreferrer">Inland Revenue (IRD NZ) — KiwiSaver Contribution Rates (3.5% Default Effective 1 April 2026)</a></li>
+      </ul>
     </section>
   </main>
 
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help &amp; Tax Rules</h2>
-      <button id="close" aria-label="Close">×</button>
-    </form>
-
-    <button id="share" type="button" data-text="share">Share</button>
-
-    <section class="help-section">
-      <h3 data-text="regionHeading">New Zealand (NZ) 2025–2026 Tax Rules &amp; Disclaimer</h3>
-      <p data-text="regionNotice"></p>
-    </section>
-
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">About</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">Close</button>
+    </div>
+    <p data-text="aboutBody"></p>
+    <p class="meta-line">Rule Set: <code>nz-paye-kiwi-2026-27</code> · <span id="activeVersion">v003</span> · <a href="./LICENSE" dir="ltr">MIT License</a> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-    <p data-text="browserUpdates"></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="nz-paye-kiwi.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
-      <p id="versionNotice" role="status" hidden></p>
-      <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-    </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
+    <div class="update-row">
+      <span data-text="browserUpdates">Automatic online updates</span>
+      <button id="update" type="button" class="btn-sm" hidden data-text="checkUpdate">Check for updates</button>
+      <span id="updateStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="versions" hidden>
+      <p id="versionNotice"></p>
+      <div id="pastVersions"></div>
+      <button id="allVersions" type="button" class="btn-sm" hidden></button>
+    </div>
     <!-- /web:install -->
-
-    <footer>
-      <p data-text="author"></p>
-      <div class="footer-links">
-        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=nz-paye-kiwi&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-      </div>
-    </footer>
   </dialog>
-
-  <div id="toast" popover="manual" role="status" aria-live="polite">
-    <span id="toastText"></span>
-    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
-  </div>
 </body>
 </html>

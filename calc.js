@@ -1,173 +1,146 @@
-'use strict';
+/* Auto-generated single-engine calc.js by webapp-kit/tools/compile-calc.mjs (v1.2).
+ * Source of truth: tools/calculator-kit/descriptor.json -> calc-descriptor.js + calc-kit.js.
+ */
+(function (root, factory) {
+  const api = factory(root);
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+  }
+  root.nzPayeKiwiCalc = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, (root) => {
+  'use strict';
 
-// New Zealand IRD 2025-2026 Tax Year constants (1 April 2025 - 31 March 2026).
-const NZ_TAX_BRACKETS_2025_26 = Object.freeze([
-  { upTo: 15600, rate: 0.105 },
-  { upTo: 53500, rate: 0.175 },
-  { upTo: 78100, rate: 0.30 },
-  { upTo: 180000, rate: 0.33 },
-  { upTo: Infinity, rate: 0.39 }
-]);
+  const CK = (typeof module === 'object' && module.exports)
+    ? require('./calc-kit.js')
+    : root.CalculatorKit;
+  const DESC = (typeof module === 'object' && module.exports)
+    ? require('./calc-descriptor.js')
+    : root.CalculatorDescriptor;
 
-const ACC_RATE_2025_26 = 0.0167;
-const ACC_MAX_EARNINGS_2025_26 = 152790;
-const STUDENT_LOAN_THRESHOLD_2025_26 = 24128;
-const STUDENT_LOAN_RATE = 0.12;
-const KIWISAVER_RATES = Object.freeze([0, 3, 4, 6, 8, 10]);
-const KIWISAVER_EMPLOYER_MIN = 0.03;
+  if (!CK || !DESC) {
+    throw new Error('nz-paye-kiwi: calc-kit.js and calc-descriptor.js must be loaded before calc.js');
+  }
 
-const PAY_PERIODS = Object.freeze({
-  weekly: 52,
-  fortnightly: 26,
-  monthly: 12,
-  annual: 1
+  const engine = CK.createCalculatorEngine(DESC);
+
+  const LAW_META = Object.freeze({
+    ruleSetId: "nz-paye-kiwi-2026-27",
+    region: "NZ",
+    taxYear: 2026,
+    effectiveFrom: "2026-04-01",
+    effectiveTo: "2027-03-31",
+    reviewDue: "2027-04-01",
+    authority: "Inland Revenue (IRD New Zealand) & Accident Compensation Corporation (ACC) — Income Tax Act 2007 (2026–27 Brackets), 2026–27 ACC Earner's Levy & KiwiSaver 3.5% Default",
+    officialUrl: "https://www.ird.govt.nz/income-tax/income-tax-for-individuals/tax-codes-and-tax-rates-for-individuals/tax-rates-for-individuals",
+    currency: "NZD",
+    timeZone: "Pacific/Auckland"
+  });
+
+  const STORAGE_KEYS = Object.freeze({
+    stateV2: 'nz-paye-kiwi-state-v2',
+    mirrorV2: 'nz-paye-kiwi-mirror-v2',
+    optIn: 'nz-paye-kiwi-optin-v2',
+    optInGen: 'nz-paye-kiwi-optingen-v2',
+    lang: 'nz-paye-kiwi-lang-v1'
+  });
+
+  const DEFAULTS = Object.freeze({
+  "grossAnnualSalaryNzd": "78100.00",
+  "kiwisaverRatePct": "3.5",
+  "payFrequency": "fortnightly"
 });
 
-function roundCents(value) {
-  return Math.round((Number(value) + Number.EPSILON) * 100) / 100;
-}
-
-function clamp(value, min, max) {
-  const num = Number(value);
-  if (!Number.isFinite(num)) return min;
-  return Math.min(max, Math.max(min, num));
-}
-
-function normalizeState(raw = {}) {
-  const inputMode = raw.inputMode === 'hourly' ? 'hourly' : 'salary';
-  const payPeriod = Object.hasOwn(PAY_PERIODS, raw.payPeriod) ? raw.payPeriod : 'fortnightly';
-  const annualSalary = Math.round(clamp(raw.annualSalary ?? 85000, 0, 2000000));
-  const hourlyRate = roundCents(clamp(raw.hourlyRate ?? 35, 0, 500));
-  const hoursPerWeek = roundCents(clamp(raw.hoursPerWeek ?? 40, 1, 80));
-  const ksNum = Number(raw.kiwiSaverRate ?? 3);
-  const kiwiSaverRate = KIWISAVER_RATES.includes(ksNum) ? ksNum : 3;
-  const studentLoan = Boolean(raw.studentLoan);
-  return {
-    schemaVersion: 1,
-    inputMode,
-    payPeriod,
-    annualSalary,
-    hourlyRate,
-    hoursPerWeek,
-    kiwiSaverRate,
-    studentLoan
-  };
-}
-
-function computeIncomeTax(annualGross) {
-  const gross = Math.max(0, Number(annualGross) || 0);
-  let tax = 0;
-  let prev = 0;
-  let topRate = NZ_TAX_BRACKETS_2025_26[0].rate;
-  for (const bracket of NZ_TAX_BRACKETS_2025_26) {
-    if (gross <= prev) break;
-    const taxableSlice = Math.min(gross, bracket.upTo) - prev;
-    if (taxableSlice > 0) {
-      tax += taxableSlice * bracket.rate;
-      topRate = bracket.rate;
-    }
-    prev = bracket.upTo;
+  const PRESETS = Object.freeze({
+  "bracket78k": {
+    "grossAnnualSalaryNzd": "78100.00",
+    "kiwisaverRatePct": "3.5",
+    "payFrequency": "fortnightly"
+  },
+  "salary53k": {
+    "grossAnnualSalaryNzd": "53500.00",
+    "kiwisaverRatePct": "3.5",
+    "payFrequency": "fortnightly"
+  },
+  "salary100k": {
+    "grossAnnualSalaryNzd": "100000.00",
+    "kiwisaverRatePct": "3.5",
+    "payFrequency": "fortnightly"
+  },
+  "high200k": {
+    "grossAnnualSalaryNzd": "200000.00",
+    "kiwisaverRatePct": "3.5",
+    "payFrequency": "monthly"
   }
-  return {
-    tax: roundCents(tax),
-    topRate
-  };
-}
+});
 
-function computeAccLevy(annualGross) {
-  const gross = Math.max(0, Number(annualGross) || 0);
-  const liable = Math.min(gross, ACC_MAX_EARNINGS_2025_26);
-  return {
-    levy: roundCents(liable * ACC_RATE_2025_26),
-    capped: gross > ACC_MAX_EARNINGS_2025_26
-  };
-}
+  const DEFAULT_EVAL_DATE = '2026-06-01';
 
-function computeStudentLoan(annualGross, hasStudentLoan) {
-  if (!hasStudentLoan) return 0;
-  const gross = Math.max(0, Number(annualGross) || 0);
-  const over = Math.max(0, gross - STUDENT_LOAN_THRESHOLD_2025_26);
-  return roundCents(over * STUDENT_LOAN_RATE);
-}
+  function createDefaultRuntimeState() {
+    return { ...DEFAULTS };
+  }
 
-function calculatePay(rawState = {}) {
-  const config = normalizeState(rawState);
-  const annualGross = config.inputMode === 'hourly'
-    ? roundCents(config.hourlyRate * config.hoursPerWeek * 52)
-    : config.annualSalary;
-
-  const { tax: annualTax, topRate } = computeIncomeTax(annualGross);
-  const { levy: annualAcc, capped: accCapped } = computeAccLevy(annualGross);
-  const annualKiwiSaver = roundCents(annualGross * (config.kiwiSaverRate / 100));
-  const annualEmployerKiwiSaver = config.kiwiSaverRate > 0
-    ? roundCents(annualGross * KIWISAVER_EMPLOYER_MIN)
-    : 0;
-  const annualStudentLoan = computeStudentLoan(annualGross, config.studentLoan);
-  const annualTotalDeductions = roundCents(annualTax + annualAcc + annualKiwiSaver + annualStudentLoan);
-  const annualNet = roundCents(Math.max(0, annualGross - annualTotalDeductions));
-
-  const divisor = PAY_PERIODS[config.payPeriod];
-  const periodGross = divisor === 1 ? annualGross : roundCents(annualGross / divisor);
-  const periodTax = divisor === 1 ? annualTax : roundCents(annualTax / divisor);
-  const periodAcc = divisor === 1 ? annualAcc : roundCents(annualAcc / divisor);
-  const periodKiwiSaver = divisor === 1 ? annualKiwiSaver : roundCents(annualKiwiSaver / divisor);
-  const periodEmployerKiwiSaver = divisor === 1 ? annualEmployerKiwiSaver : roundCents(annualEmployerKiwiSaver / divisor);
-  const periodStudentLoan = divisor === 1 ? annualStudentLoan : roundCents(annualStudentLoan / divisor);
-  const periodDeductions = roundCents(periodTax + periodAcc + periodKiwiSaver + periodStudentLoan);
-  const periodNet = roundCents(Math.max(0, periodGross - periodDeductions));
-
-  const effectiveDeductionPct = annualGross > 0
-    ? roundCents((annualTotalDeductions / annualGross) * 100)
-    : 0;
-  const keepPct = annualGross > 0
-    ? roundCents((annualNet / annualGross) * 100)
-    : 0;
-
-  return {
-    config,
-    taxCode: config.studentLoan ? 'M SL' : 'M',
-    topMarginalRate: topRate,
-    accCapped,
-    effectiveDeductionPct,
-    keepPct,
-    annual: {
-      gross: annualGross,
-      tax: annualTax,
-      acc: annualAcc,
-      kiwiSaver: annualKiwiSaver,
-      employerKiwiSaver: annualEmployerKiwiSaver,
-      studentLoan: annualStudentLoan,
-      deductions: annualTotalDeductions,
-      net: annualNet
-    },
-    period: {
-      key: config.payPeriod,
-      divisor,
-      gross: periodGross,
-      tax: periodTax,
-      acc: periodAcc,
-      kiwiSaver: periodKiwiSaver,
-      employerKiwiSaver: periodEmployerKiwiSaver,
-      studentLoan: periodStudentLoan,
-      deductions: periodDeductions,
-      net: periodNet
+  function normalizeOutputVal(v) {
+    if (typeof v === 'bigint') {
+      const n = Number(v);
+      return Number.isSafeInteger(n) ? n : v.toString();
     }
-  };
-}
+    return v;
+  }
 
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = {
-    NZ_TAX_BRACKETS_2025_26,
-    ACC_RATE_2025_26,
-    ACC_MAX_EARNINGS_2025_26,
-    STUDENT_LOAN_THRESHOLD_2025_26,
-    STUDENT_LOAN_RATE,
-    KIWISAVER_RATES,
-    PAY_PERIODS,
-    normalizeState,
-    computeIncomeTax,
-    computeAccLevy,
-    computeStudentLoan,
-    calculatePay
-  };
-}
+  function evaluate(input, options) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) {
+      return { ok: false, reason: 'invalid-input', errorField: null, errors: [] };
+    }
+    const evalDate = (options && Object.prototype.hasOwnProperty.call(options, 'evaluationDate') && options.evaluationDate !== undefined)
+      ? options.evaluationDate
+      : DEFAULT_EVAL_DATE;
+
+    const res = engine.evaluate(input, { evaluationDate: evalDate });
+    if (!res || !res.actionsAllowed) {
+      const firstErr = Array.isArray(res?.errors) && res.errors.length ? res.errors[0] : null;
+      return {
+        ok: false,
+        reason: res?.reason || firstErr?.code || 'validation-error',
+        errorField: res?.errorField || firstErr?.field || (res?.reason === 'invalid-evaluation-date' ? 'evaluationDate' : null),
+        errors: res?.errors || []
+      };
+    }
+
+    const out = {
+      ok: true,
+      ruleSetId: res.snapshot.ruleSetId,
+      evaluationDate: res.snapshot.evaluationDate
+    };
+    for (const [k, v] of Object.entries(res.snapshot.outputs || {})) {
+      out[k] = normalizeOutputVal(v);
+    }
+    return out;
+  }
+
+  function evaluateRuntimeWithDrafts(state, drafts, options) {
+    const merged = { ...(state || DEFAULTS), ...(drafts || {}) };
+    return evaluate(merged, options);
+  }
+
+  function isValidStateV2(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
+    for (const k of Object.keys(DEFAULTS)) {
+      if (!Object.prototype.hasOwnProperty.call(raw, k)) return false;
+      if (typeof raw[k] !== 'string' && typeof raw[k] !== 'number') return false;
+    }
+    return evaluate(raw).ok === true;
+  }
+
+  return Object.freeze({
+    LAW_META,
+    STORAGE_KEYS,
+    DEFAULTS,
+    PRESETS,
+    DEFAULT_EVAL_DATE,
+    createDefaultRuntimeState,
+    isValidStateV2,
+    compute: evaluate,
+    computeNzPayeKiwi: evaluate,
+    evaluateRuntimeWithDrafts
+  });
+});

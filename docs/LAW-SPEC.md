@@ -7,7 +7,7 @@
 - **Active Law Window**: `2026-04-01` to `2027-03-31`
 - **Review Due (`reviewDue`)**: `2027-04-01`
 - **Currency & Rounding**: NZD (NZ$); rounded half-up to 2 decimal places (`r2`).
-- **R0 Status**: `DRAFT`
+- **R0 Status**: `R0-VERIFIED`
 
 ## 2. Official Primary Sources
 | ID | Authority | Document / Page | Official URL |
@@ -49,10 +49,11 @@ netAnnualNzd = round2(grossAnnualSalaryNzd - incomeTaxNzd - accLevyNzd - kiwisav
 5. **Case 5 (Gross NZ$200,000 -> Tax NZ$57,077.50, ACC capped at NZ$2,741.22)**: `grossAnnualSalaryNzd=200000, incomeTaxNzd=57077.5, accLevyNzd=2741.22` (S1).
 
 ## 5. Uncertainties & Open Questions
-- Runtime audit (`OUTDATED_YEAR`, `HIGH`): `calc.js` (lines 4-17) and `app.js` (line 19) hardcode 2025-26 constants (ACC `1.67%` cap `$152,790` max `$2,551.59` vs 2026-27 `1.75%` cap `$156,641` max `$2,741.22`; KiwiSaver default `3%` with no `3.5%` option), failing ACC on all 5 spot checks and KiwiSaver `3.5%` default.
+- None.
 
 ## 6. Change Verification Gate Log
 | Date | Verified By | Status | Summary | Sources Checked |
 |---|---|---|---|---|
 | 2026-12-31 | codex-law-backfill | `verified-enacted-in-force` | Verified NZ 2026-27 PAYE brackets (10.5%-39%), ACC earner levy (1.75%, cap $156,641), and KiwiSaver 3.5% default rate across 5 independent spot checks before runtime audit. | S1, S2 |
 | 2026-12-31 | codex-law-backfill | `implementation-bug` | R0 runtime audit found OUTDATED_YEAR (HIGH): calc.js/app.js use 2025-26 ACC 1.67% (cap $152,790) and 3% KiwiSaver instead of 2026-27 ACC 1.75% (cap $156,641) and 3.5% default KiwiSaver. | S1, S2 |
+| 2026-12-31 | calculator-kit-v1.2-upgrade | `verified-enacted-in-force` | Fixed 2026-27 ACC Earner's Levy (1.75%, cap $156,641, max $2,741.22) and KiwiSaver 3.5% default + 3.5% employer match in single-engine descriptor; verified 34 independent hand-calculated Oracles and 8/8 hard gates. | S1, S2 |
