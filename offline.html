@@ -10,7 +10,7 @@
   <meta property="og:title" content="NZ PAYE &amp; KiwiSaver Calc (2026–27)">
   <meta property="og:description" content="Offline 2026–27 New Zealand take-home pay calculator with IRD PAYE brackets, 1.75% ACC Earner's Levy (NZ$156,641 cap), and 3.5% default KiwiSaver.">
   <title>NZ PAYE &amp; KiwiSaver Calc (2026–27)</title>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ygKk0kfOO4kMb8Lrw1f1tyJwpFjssZFhUEyEz9ff7rY=' 'sha256-vNQM5txOdvrDPNb1Gi7ChvBJ4rNMML1DmDBMrDC7liA=' 'sha256-U7ua/l4b+vHYZNe3eYLVJKaG3QQRcmJ9ae159QWpm/A=' 'sha256-kbJT3jS6JZfoYqIceQNxvaJZbDXIPieonQOqI9PDEHU=' 'sha256-CruDAsdrqIhjC5gOHDQRlF/ULUIFkLpTq36xOZP5S7c=' 'sha256-QWEOPclP8y9sKltE3i45gEqvqEIynGpB+rtf+TBXBEQ=' 'sha256-HChZ53A7H7FXsiMl7rT6QmKzyflvTEs/UvI9C3Lud3c='; style-src 'sha256-5RGb6gBhC+FFCkJSYEb7uCRN55gypUnLMYlbwQWkcdw='; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2nZo/F03oOyroxZzVbhkbNLxnE6PJE+xiRUr5cMzcX4=' 'sha256-GCl5U5RE+Zyohi9yM41nZA618UvCdnUaJ4IX+wwvYZc=' 'sha256-U7ua/l4b+vHYZNe3eYLVJKaG3QQRcmJ9ae159QWpm/A=' 'sha256-kbJT3jS6JZfoYqIceQNxvaJZbDXIPieonQOqI9PDEHU=' 'sha256-CruDAsdrqIhjC5gOHDQRlF/ULUIFkLpTq36xOZP5S7c=' 'sha256-QWEOPclP8y9sKltE3i45gEqvqEIynGpB+rtf+TBXBEQ=' 'sha256-IGWlTo8dPSb2i+mX7Z8UpLSobthiIfGPx+k47aD58bk='; style-src 'sha256-5RGb6gBhC+FFCkJSYEb7uCRN55gypUnLMYlbwQWkcdw='; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="robots" content="noindex">
   <style>
 :root {
@@ -625,9 +625,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <p data-text="fixedVersion"></p>
-  </dialog>
+    <p class="help-share-row"><button type="button" id="helpShareApp" class="help-share-app" data-text="shareApp">Share this app</button></p>
+</dialog>
 <script>
-const RELEASE = 'v003';
+const RELEASE = 'v004';
 </script>
 <script>
 'use strict';
@@ -729,7 +730,8 @@ const messages = {
     clearCorruptOnly: 'Clear corrupt data only',
     resetInputsToo: 'Clear data & reset inputs',
     clearFailedNotice: 'Could not clear browser storage — retry below.',
-    retryClear: 'Retry clear'
+    retryClear: 'Retry clear',
+    shareApp: "Share this app"
   },
   'zh-TW': {
     title: '紐西蘭 PAYE 與 KiwiSaver 實領試算（2026–27）',
@@ -827,7 +829,8 @@ const messages = {
     clearCorruptOnly: '僅清除損毀資料',
     resetInputsToo: '清除資料並重設輸入',
     clearFailedNotice: '無法清除瀏覽器儲存資料 — 請重試。',
-    retryClear: '重試清除'
+    retryClear: '重試清除',
+    shareApp: "分享這個 App"
   }
 };
 
@@ -8535,6 +8538,20 @@ function mountCalculatorWorkbench(config) {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+})();
+
+;(() => {
+  const b = typeof document !== 'undefined' && document.getElementById('helpShareApp');
+  if (!b || b.dataset.boundShareApp) return;
+  b.dataset.boundShareApp = '1';
+  b.addEventListener('click', async () => {
+    const u = (location.protocol === 'http:' || location.protocol === 'https:') ? (location.origin + location.pathname) : location.href;
+    const title = document.title || '';
+    try {
+      if (navigator.share) { await navigator.share({ title, url: u }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(u); } catch { window.prompt('URL', u); }
+  });
 })();
 </script>
 </body>
